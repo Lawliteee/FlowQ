@@ -12,12 +12,15 @@
         </div>
 
         <label class="checkbox-label">
-          <input v-model="agreed" type="checkbox" class="checkbox" />
-          <span>Согласен с пользовательским соглашением</span>
+          <input v-model="agreed" type="checkbox" class="checkbox" required />
+          <span>
+            Согласен с пользовательским
+            <a :href="TERMS_URL" target="_blank" rel="noopener noreferrer">соглашением</a>
+          </span>
         </label>
         <p v-if="errorMsg" class="error-msg">{{ errorMsg }}</p>
 
-        <button class="modal-btn" @click="register">Зарегистрироваться</button>
+        <button type="submit" class="modal-btn">Зарегистрироваться</button>
       </form>
 
       <p class="switch-text">
@@ -35,6 +38,9 @@ import axios from 'axios'
 
 const emit = defineEmits(['close', 'switch-to-login', 'registered'])
 
+// Ссылка на пользовательское соглашение
+const TERMS_URL = 'https://docs.google.com/document/d/1e5jkwOS0IW_izkh9axvvIiKYhkLIibIu5XZaXr6gDWY/edit?usp=sharing'
+
 const name = ref('')
 const email = ref('')
 const password = ref('')
@@ -43,6 +49,11 @@ const agreed = ref(false)
 const errorMsg = ref('')
 
 async function register() {
+  if (!agreed.value) {
+    errorMsg.value = 'Необходимо принять пользовательское соглашение'
+    return
+  }
+  errorMsg.value = ''
   try {
     const res = await axios.post('http://localhost:8080/api/auth/register', {
       email: email.value,
@@ -152,6 +163,15 @@ h3 {
   margin-bottom: 22px;
   cursor: pointer;
   text-align: left;
+}
+
+.checkbox-label a {
+  color: var(--primary-dark);
+  text-decoration: underline;
+}
+
+.checkbox-label a:hover {
+  text-decoration: none;
 }
 
 .checkbox {
